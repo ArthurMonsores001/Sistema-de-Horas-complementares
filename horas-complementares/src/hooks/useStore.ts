@@ -5,6 +5,7 @@ import { AppState, Certificate, Student, StudentProfile, UserRole } from '@/lib/
 import { ACTIVITIES } from '@/lib/data'
 import { supabase, openedRecoveryLink, openedExpiredLink, openedSignupLink } from '@/lib/supabase'
 import { checkDuplicate } from '@/lib/duplicateChecker'
+import { LoginArea, loginAreaError } from '@/lib/loginArea'
 import {
   AuthUser,
   getSession,
@@ -276,12 +277,6 @@ export function useStore() {
   }, [authUser, loadUserData])
 
   // ── Auth callbacks ────────────────────────────────────────────
-  const onAuthSuccess = useCallback(async (user: AuthUser): Promise<UserRole | null> => {
-    setAuthUser(user)
-    setApiStatus('online')
-    return loadUserData(user)
-  }, [loadUserData])
-
   const finishRecovery = useCallback(() => {
     setRecovering(false)
     try { window.history.replaceState(null, '', window.location.pathname) } catch { /* ignore */ }
@@ -305,6 +300,31 @@ export function useStore() {
     setActiveRegistration('')
     try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
   }, [])
+
+  // Confere o papel ANTES de liberar a sessao na tela: a area errada nunca chega a renderizar.
+  // O papel vem de user_roles (lido sob RLS), nao do que o navegador diz.
+  const onAuthSuccess = useCallback(async (
+    user: AuthUser,
+    area: LoginArea,
+  ): Promise<{ role: UserRole | null; error: string | null }> => {
+    let role: UserRole
+    try {
+      role = await getUserRole(user.id).catch(() => getUserRole(user.id))
+    } catch {
+      await logout()
+      return { role: null, error: 'Não foi possível verificar o tipo da conta. Tente de novo.' }
+    }
+
+    const error = loginAreaError(area, role)
+    if (error) {
+      await logout()
+      return { role, error }
+    }
+
+    setAuthUser(user)
+    setApiStatus('online')
+    return { role: await loadUserData(user), error: null }
+  }, [loadUserData, logout])
 
   // ── Computed ──────────────────────────────────────────────────
   const getCertificateUsage = useCallback(() => computeUsage(state.certificates), [state.certificates])
