@@ -166,17 +166,16 @@ export default function AuthGate({ store, children, supervisorArea }: AuthGatePr
         user = created.user
         signUpSucceeded = true
       }
-      // O perfil informado no cadastro e gravado dentro de onAuthSuccess
-      const role = await store.onAuthSuccess(user)
-
-      // Dados nao carregaram: o app mostra a tela de erro com "Tentar de novo"
-      if (role === null && mode === 'login') return
-
-      if (area === 'supervisor' && role !== 'supervisor') {
-        await store.logout()
-        setMessage('Esta conta não tem permissão de supervisor.')
+      // O perfil informado no cadastro e gravado dentro de onAuthSuccess.
+      // Ele valida a area antes de liberar a sessao: area errada volta como erro, ja com logout.
+      const { role, error } = await store.onAuthSuccess(user, area)
+      if (error) {
+        setMessage(error)
         return
       }
+
+      // Dados nao carregaram: o app mostra a tela de erro com "Tentar de novo"
+      if (role === null) return
 
     } catch (error) {
       if (signUpSucceeded) await store.logout()
