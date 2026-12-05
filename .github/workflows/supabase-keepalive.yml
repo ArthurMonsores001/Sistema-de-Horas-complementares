@@ -2,7 +2,7 @@ name: supabase-keepalive
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 */3 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Ping Supabase
         env:
@@ -18,8 +18,15 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
         run: |
           : "${SUPABASE_URL:?SUPABASE_URL vazio}" "${SUPABASE_ANON_KEY:?SUPABASE_ANON_KEY vazio}"
-          curl -sSf -o /dev/null --max-time 30 \
-            --retry 3 --retry-delay 20 --retry-all-errors \
-            "$SUPABASE_URL/rest/v1/certificates?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          req() {
+            curl -sSf -o /dev/null --max-time 30 \
+              --retry 3 --retry-delay 20 --retry-all-errors \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY" "$@"
+          }
+          # Varias leituras e uma escrita por rodada: um SELECT so nao evitou a pausa.
+          for i in 1 2 3 4 5; do
+            req -X POST -H "Content-Type: application/json" -d '{}' "$SUPABASE_URL/rest/v1/rpc/keepalive_ping"
+            req "$SUPABASE_URL/rest/v1/certificates?select=id&limit=1"
+            sleep 15
+          done
