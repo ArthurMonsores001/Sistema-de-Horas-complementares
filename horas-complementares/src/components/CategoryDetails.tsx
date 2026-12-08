@@ -50,7 +50,7 @@ export default function CategoryDetails({ categoryId, store, onNavigate }: Categ
               <span className={`w-11 h-11 rounded-lg flex items-center justify-center text-xl ${style.badge}`}>{category.icon}</span>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">{category.name}</h1>
-                <p className="text-sm text-gray-500 mt-0.5">{category.shortName} · {activities.length} atividades possíveis</p>
+                <p className="text-sm text-gray-500 mt-0.5">{activities.length} atividades possíveis</p>
               </div>
             </div>
           </div>
@@ -93,11 +93,27 @@ export default function CategoryDetails({ categoryId, store, onNavigate }: Categ
             .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
           return (
-            <article key={activity.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <article
+              key={activity.id}
+              className={[
+                'bg-white rounded-xl shadow-sm p-5',
+                certs.length > 0 ? `border border-gray-100 border-l-4 ${style.border}` : 'border border-gray-100',
+              ].join(' ')}
+            >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-sm font-bold text-gray-900">{activity.name}</h2>
-                  <p className="text-xs text-gray-400 mt-1">Limite da atividade: {activity.maxHours}h</p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <p className="text-xs text-gray-400">Limite da atividade: {activity.maxHours}h</p>
+                    <span
+                      className={[
+                        'inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full',
+                        certs.length > 0 ? style.badge : 'bg-gray-100 text-gray-500',
+                      ].join(' ')}
+                    >
+                      {certs.length} {certs.length === 1 ? 'certificado' : 'certificados'}
+                    </span>
+                  </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center flex-shrink-0">
                   <div className="rounded-lg bg-gray-50 px-3 py-2">
@@ -119,7 +135,7 @@ export default function CategoryDetails({ categoryId, store, onNavigate }: Categ
                 <div className="h-full rounded-full bar-animated" style={{ width: `${activityPct}%`, backgroundColor: style.fill }} />
               </div>
 
-              {certs.length > 0 ? (
+              {certs.length > 0 && (
                 <div className="mt-4 space-y-2">
                   {certs.map(cert => (
                     <div key={cert.id} className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 px-3 py-3">
@@ -145,10 +161,6 @@ export default function CategoryDetails({ categoryId, store, onNavigate }: Categ
                       )}
                     </div>
                   ))}
-                </div>
-              ) : (
-                <div className="mt-4 rounded-lg border border-dashed border-gray-200 px-3 py-4 text-sm text-gray-400">
-                  Nenhum certificado vinculado a esta atividade.
                 </div>
               )}
             </article>
