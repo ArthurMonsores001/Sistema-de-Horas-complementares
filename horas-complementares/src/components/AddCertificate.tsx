@@ -520,7 +520,7 @@ export default function AddCertificate({ store, onSuccess }: AddCertificateProps
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Category */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="add-category" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Categoria
                 {suggestion?.activityId !== undefined && suggestion.activityId >= 0 && (
                   <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-vinho-600 bg-vinho-50 px-2 py-0.5 rounded-full">
@@ -529,6 +529,7 @@ export default function AddCertificate({ store, onSuccess }: AddCertificateProps
                 )}
               </label>
               <select
+                id="add-category"
                 required
                 value={form.categoryId}
                 onChange={e => { setField('categoryId', e.target.value); setField('activityId', '') }}
@@ -543,8 +544,9 @@ export default function AddCertificate({ store, onSuccess }: AddCertificateProps
 
             {/* Activity */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Atividade</label>
+              <label htmlFor="add-activity" className="block text-sm font-medium text-gray-700 mb-1.5">Atividade</label>
               <select
+                id="add-activity"
                 required
                 value={form.activityId}
                 onChange={e => setField('activityId', e.target.value)}
@@ -661,7 +663,7 @@ export default function AddCertificate({ store, onSuccess }: AddCertificateProps
               <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
                 <AlertTriangle size={20} className="text-amber-500" />
               </div>
-              <button onClick={() => setShowLimitDialog(false)} className="text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={() => setShowLimitDialog(false)} aria-label="Fechar" title="Fechar" className="text-gray-400 hover:text-gray-600">
                 <X size={18} />
               </button>
             </div>

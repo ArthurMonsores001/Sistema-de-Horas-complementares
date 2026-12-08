@@ -75,7 +75,7 @@ export default function Settings({ store }: SettingsProps) {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold text-gray-900">Configurações</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Dados do estudante, backup e restauração.</p>
+        <p className="text-sm text-gray-500 mt-0.5">Dados do estudante, exportação e dados locais.</p>
       </div>
 
       {message && (
@@ -164,9 +164,9 @@ export default function Settings({ store }: SettingsProps) {
         </div>
       </section>
 
-      {/* ── Backup ──────────────────────────────────────────────── */}
+      {/* ── Exportação e Dados Locais ───────────────────────────── */}
       <section className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-5">Backup Local</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-5">Exportação e Dados Locais</div>
         <p className="text-xs text-gray-400 mb-3">
           O relatório inclui apenas certificados aprovados pelo supervisor. Guarde-o com cuidado e evite compartilhar por canais não seguros.
         </p>

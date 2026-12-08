@@ -82,7 +82,7 @@ export default function EvaluationNotification({ certificates, userId }: Evaluat
               </p>
             </div>
           </div>
-          <button onClick={handleClose} className="text-white/60 hover:text-white transition-colors mt-0.5">
+          <button type="button" onClick={handleClose} aria-label="Fechar" title="Fechar" className="text-white/60 hover:text-white transition-colors mt-0.5">
             <X size={18} />
           </button>
         </div>

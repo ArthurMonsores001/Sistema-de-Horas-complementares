@@ -24,8 +24,9 @@ interface NavbarProps {
 // Desktop (sm+): fixo na esquerda, abre e recolhe para so icones.
 // Celular: gaveta que desliza por cima do conteudo, aberta pelo botao do cabecalho.
 export default function Navbar({ activeTab, onTabChange, displayName, onLogout }: NavbarProps) {
-  const firstName = displayName?.trim().split(' ')[0]
-  const title = firstName ? `Olá, ${firstName}` : 'Horas Complementares'
+  // So o primeiro nome cabe no menu estreito; sem nome salvo, o menu fica so com o logo
+  const firstName = displayName?.trim().split(/\s+/)[0] || ''
+  const greeting = firstName ? `Olá, ${firstName}` : ''
   const [open, setOpen] = useState(true)       // desktop: expandido ou recolhido
   const [drawer, setDrawer] = useState(false)  // celular: gaveta aberta
 
@@ -65,7 +66,7 @@ export default function Navbar({ activeTab, onTabChange, displayName, onLogout }
         >
           <Menu size={20} />
         </button>
-        <span className="text-white font-semibold text-sm truncate">{title}</span>
+        <span className="text-white font-semibold text-sm leading-tight truncate">{greeting || 'Horas Complementares'}</span>
       </header>
 
       {/* Fundo escuro atras da gaveta */}
@@ -87,15 +88,14 @@ export default function Navbar({ activeTab, onTabChange, displayName, onLogout }
         ].join(' ')}
       >
         <div className="flex flex-col h-full gap-1 px-2 py-3">
-          {/* Logo, nome e botao de recolher. Recolhido no desktop: sobra so o botao */}
+          {/* Logo, saudacao e botao de recolher. Recolhido no desktop: sobra so o botao */}
           <div className={`flex items-center gap-2.5 px-2 pb-3 mb-2 border-b border-white/10 ${open ? '' : 'sm:justify-center sm:px-0'}`}>
             <div className={`w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 ${label}`}>
-              <GraduationCap size={17} className="text-white" />
+              <GraduationCap size={17} className="text-white" aria-hidden="true" />
             </div>
             <div className={`${label} min-w-0 flex-1`}>
-              <span className="block text-white font-semibold text-sm leading-tight truncate">{title}</span>
-              {firstName && (
-                <span className="block text-white/50 text-[11px] leading-tight truncate">Horas Complementares</span>
+              {greeting && (
+                <span className="block text-white font-semibold text-sm leading-tight truncate" title={greeting}>{greeting}</span>
               )}
             </div>
             <button

@@ -3,7 +3,7 @@
 import { CATEGORIES, ACTIVITIES } from '@/lib/data'
 import { Certificate, TabId } from '@/lib/types'
 import { StoreType } from '@/hooks/useStore'
-import { TrendingUp, Clock, ChevronRight, Award, AlertTriangle } from 'lucide-react'
+import { Clock, ChevronRight, Award, AlertTriangle } from 'lucide-react'
 
 // ── Ring Progress (SVG) ─────────────────────────────────────────
 function RingProgress({ value, max }: { value: number; max: number }) {
@@ -46,13 +46,14 @@ interface CategoryCardProps {
   catIndex: number
   effective: number
   maxPossible: number
+  missing: boolean
   onSelect: (categoryId: number) => void
 }
 
 const CAT_STYLE = { fill: '#660510', track: '#F7DFE2', badge: 'bg-vinho-50 text-vinho-700' }
 const CAT_STYLES = [CAT_STYLE, CAT_STYLE, CAT_STYLE, CAT_STYLE]
 
-function CategoryCard({ catIndex, effective, maxPossible, onSelect }: CategoryCardProps) {
+function CategoryCard({ catIndex, effective, maxPossible, missing, onSelect }: CategoryCardProps) {
   const cat = CATEGORIES[catIndex]
   const pct = maxPossible > 0 ? Math.min(100, Math.round((effective / maxPossible) * 100)) : 0
 
@@ -77,31 +78,16 @@ function CategoryCard({ catIndex, effective, maxPossible, onSelect }: CategoryCa
         />
       </div>
       <div className="text-xs text-gray-400 mt-2">de {maxPossible}h possíveis</div>
+      {missing && (
+        <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+          <AlertTriangle size={11} className="text-amber-500 flex-shrink-0" aria-hidden="true" />
+          Sem horas válidas
+        </div>
+      )}
       <div className="text-xs text-gray-900 font-semibold mt-3 flex items-center gap-1">
         Ver detalhes <ChevronRight size={12} />
       </div>
     </button>
-  )
-}
-
-// ── Horizontal Bar Chart ──────────────────────────────────────────
-function HorizBar({ label, value, maxVal, color, track }: {
-  label: string; value: number; maxVal: number; color: string; track: string
-}) {
-  const pct = maxVal > 0 ? Math.min(100, (value / maxVal) * 100) : 0
-  return (
-    <div className="mb-4 last:mb-0">
-      <div className="flex justify-between items-center mb-1.5">
-        <span className="text-sm font-medium text-gray-700">{label}</span>
-        <span className="text-sm font-semibold text-gray-900">{value}h</span>
-      </div>
-      <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: track }}>
-        <div
-          className="h-full rounded-full bar-animated"
-          style={{ width: `${pct}%`, backgroundColor: color }}
-        />
-      </div>
-    </div>
   )
 }
 
@@ -193,7 +179,6 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
 
   const actsWithHours = ACTIVITIES.filter(a => getActivitySubmitted(a.id) > 0)
   const recent = [...state.certificates].sort((a, b) => b.id - a.id).slice(0, 5)
-  const maxCatEff = Math.max(1, ...CATEGORIES.map(c => getCategoryEffective(c.id)))
 
   return (
     <div className="space-y-5">
@@ -212,32 +197,6 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
             className="flex items-center gap-1.5 text-xs font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
           >
             Configurar <ChevronRight size={12} />
-          </button>
-        </div>
-      )}
-
-      {/* Missing mandatory categories banner */}
-      {missingCategories.length > 0 && (
-        <div className="flex flex-wrap sm:flex-nowrap items-start gap-x-4 gap-y-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 sm:px-5 py-4">
-          <AlertTriangle size={22} className="flex-shrink-0 mt-0.5 text-amber-500" />
-          <div className="flex-1 min-w-0">
-            <div className="font-semibold text-sm">Categorias obrigatórias incompletas</div>
-            <div className="text-xs text-amber-700 mt-0.5 mb-2">
-              Para validar suas horas você precisa de ao menos 1 certificado em cada área obrigatória. Faltando:
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {missingCategories.map(catId => (
-                <span key={catId} className="inline-flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">
-                  {CATEGORIES[catId].icon} {CATEGORIES[catId].shortName}
-                </span>
-              ))}
-            </div>
-          </div>
-          <button
-            onClick={() => onNavigate('add')}
-            className="w-full sm:w-auto flex-shrink-0 text-xs font-semibold bg-amber-200 hover:bg-amber-300 text-amber-900 px-3 py-2 sm:py-1.5 rounded-lg transition-colors"
-          >
-            Adicionar certificado
           </button>
         </div>
       )}
@@ -311,6 +270,11 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
       </div>
 
       {/* Category Cards */}
+      {missingCategories.length > 0 && (
+        <p className="text-xs text-gray-500 -mb-2">
+          Para validar suas horas, é preciso ao menos 1 certificado em cada área obrigatória.
+        </p>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {CATEGORIES.map((_, i) => (
           <CategoryCard
@@ -318,32 +282,14 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
             catIndex={i}
             effective={getCategoryEffective(i)}
             maxPossible={getCategoryMax(i)}
+            missing={missingCategories.includes(i)}
             onSelect={onCategorySelect}
           />
         ))}
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Bar chart */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <TrendingUp size={15} className="text-gray-900" />
-            <h2 className="text-sm font-semibold text-gray-700">Distribuição por Categoria</h2>
-          </div>
-          {CATEGORIES.map((cat, i) => (
-            <HorizBar
-              key={i}
-              label={cat.shortName}
-              value={getCategoryEffective(i)}
-              maxVal={maxCatEff}
-              color={CAT_STYLES[i].fill}
-              track={CAT_STYLES[i].track}
-            />
-          ))}
-        </div>
-
-        {/* Activity breakdown */}
+      {/* Activity breakdown (so com certificados; sem eles fica um unico estado vazio) */}
+      {state.certificates.length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <div className="flex items-center gap-2 mb-4">
             <Clock size={15} className="text-gray-900" />
@@ -371,7 +317,7 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
             </div>
           )}
         </div>
-      </div>
+      )}
 
       {/* Recent Certificates */}
       {recent.length > 0 && (
