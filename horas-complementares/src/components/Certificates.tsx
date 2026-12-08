@@ -310,8 +310,10 @@ export default function Certificates({ store }: CertificatesProps) {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_240px] gap-3">
           <label className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
             <input
+              type="search"
+              aria-label="Buscar certificados"
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder="Buscar por descrição, atividade ou instituição"
@@ -320,6 +322,7 @@ export default function Certificates({ store }: CertificatesProps) {
           </label>
 
           <select
+            aria-label="Filtrar por categoria"
             value={categoryFilter}
             onChange={event => setCategoryFilter(event.target.value)}
             className="w-full min-h-11 px-3 rounded-lg border border-gray-200 text-sm bg-white text-gray-900 focus:border-vinho-400 focus:ring-2 focus:ring-vinho-100"
@@ -451,6 +454,8 @@ export default function Certificates({ store }: CertificatesProps) {
               <button
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
+                aria-label="Fechar"
+                title="Fechar"
                 className="w-9 h-9 rounded-lg border border-gray-200 text-gray-400 hover:text-gray-700 hover:bg-gray-50 flex items-center justify-center"
               >
                 <X size={16} />

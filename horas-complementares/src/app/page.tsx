@@ -86,7 +86,7 @@ export default function App() {
         <Navbar
           activeTab={tab}
           onTabChange={setTab}
-          displayName={store.state.student.name || store.authUser?.email}
+          displayName={store.state.student.name}
           onLogout={() => setShowLogout(true)}
         />
         <LogoutConfirmModal
