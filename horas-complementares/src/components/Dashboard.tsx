@@ -3,6 +3,7 @@
 import { CATEGORIES, ACTIVITIES } from '@/lib/data'
 import { Certificate, TabId } from '@/lib/types'
 import { StoreType } from '@/hooks/useStore'
+import { getApprovedSubmittedHours, isActivityLimitReached } from '@/lib/activityLimit'
 import { Clock, ChevronRight, Award, AlertTriangle } from 'lucide-react'
 
 // ── Ring Progress (SVG) ─────────────────────────────────────────
@@ -92,12 +93,12 @@ function CategoryCard({ catIndex, effective, maxPossible, missing, onSelect }: C
 }
 
 // ── Activity Row ──────────────────────────────────────────────────
-function ActivityRow({ actId, submitted, effective, maxH, color, track, name }: {
-  actId: number; submitted: number; effective: number; maxH: number
+function ActivityRow({ actId, approvedSubmitted, effective, maxH, color, track, name }: {
+  actId: number; approvedSubmitted: number; effective: number; maxH: number
   color: string; track: string; name: string
 }) {
   const pct = Math.min(100, Math.round((effective / maxH) * 100))
-  const exceeded = submitted > maxH
+  const exceeded = isActivityLimitReached(approvedSubmitted, maxH)
 
   return (
     <div className="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-none">
@@ -306,7 +307,7 @@ export default function Dashboard({ store, onNavigate, onCategorySelect }: Dashb
                 <ActivityRow
                   key={act.id}
                   actId={act.id}
-                  submitted={getActivitySubmitted(act.id)}
+                  approvedSubmitted={getApprovedSubmittedHours(state.certificates, act.id)}
                   effective={getActivityEffective(act.id)}
                   maxH={act.maxHours}
                   color={CAT_STYLES[act.categoryId].fill}
