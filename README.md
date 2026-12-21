@@ -99,26 +99,7 @@ O fluxo usa duas branches e dois ambientes:
 
 Os segredos (`VERCEL_TOKEN` e demais) ficam nos Secrets e Variables do GitHub, nunca no repositório.
 
-## Como rodar localmente
 
-Pré-requisitos: Node.js 20 ou superior e um projeto no Supabase.
-
-```bash
-git clone https://github.com/ArthurMonsores001/Sistema-de-Horas-complementares.git
-cd Sistema-de-Horas-complementares/horas-complementares
-cp .env.example .env.local
-npm install
-npm run dev
-```
-
-Preencha o `.env.local` com a URL e a chave pública (anon) do seu projeto Supabase:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-chave-anon
-```
-
-O sistema abre em `http://localhost:3000`.
 
 ### Banco de dados
 
